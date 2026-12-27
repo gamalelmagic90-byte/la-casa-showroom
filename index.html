@@ -1959,52 +1959,72 @@ function roomWindow(g,x,y,w,h){
    lamps are proper table lamps — brass base and stem, fabric drum
    shade — not the jointed desk lamp. */
 function bedsideLamp(parent,x,z,baseY){
+  /* one proper table lamp, built identically for both nightstands:
+     brass base and stem, open fabric drum shade (never a solid
+     cylinder, never the jointed desk lamp), warm bulb inside */
   var g=new THREE.Group();g.position.set(x,baseY,z);g.userData.dressing=true;parent.add(g);
-  CY(g,0.085,0.105,0.03,0,0.015,0,M.brass,20);
-  CY(g,0.045,0.06,0.035,0,0.045,0,M.brass,16);
-  CY(g,0.013,0.013,0.34,0,0.23,0,M.brass,10);
-  SP(g,0.028,0,0.355,0,M.brass);
-  var bulb=SP(g,0.05,0,0.47,0,M.bulb);bulb.castShadow=false;
-  var shade=CY(g,0.14,0.175,0.22,0,0.5,0,M.shade,24);shade.castShadow=false;
-  CY(g,0.142,0.142,0.012,0,0.612,0,M.brass,24).castShadow=false;
-  CY(g,0.177,0.177,0.012,0,0.388,0,M.brass,24).castShadow=false;
+  CY(g,0.09,0.11,0.03,0,0.015,0,M.brass,24);
+  CY(g,0.045,0.062,0.04,0,0.048,0,M.brass,18);
+  CY(g,0.013,0.013,0.36,0,0.24,0,M.brass,12);
+  SP(g,0.03,0,0.375,0,M.brass);
+  var bulb=SP(g,0.052,0,0.5,0,M.bulb);bulb.castShadow=false;
+  var shade=new THREE.Mesh(
+    new THREE.CylinderGeometry(0.152,0.188,0.24,28,1,true),M.shade);
+  shade.position.y=0.5;shade.castShadow=false;shade.receiveShadow=true;g.add(shade);
+  [[0.152,0.62],[0.188,0.38]].forEach(function(r){
+    var ring=new THREE.Mesh(new THREE.TorusGeometry(r[0],0.0075,8,36),M.brass);
+    ring.rotation.x=Math.PI/2;ring.position.y=r[1];ring.castShadow=false;g.add(ring);
+  });
+  g.traverse(function(m){if(m.isMesh)m.frustumCulled=false;});
   return g;
 }
 function dressBed(g,cx,variant){
+  /* The bed model is a bare frame and white mattress behind a tall
+     footboard (top at y~1.29 in bay space), so the dressing must
+     read over it from the bedroom camera: a thick, wide duvet in a
+     colour that cannot merge with the white mattress, drapes outside
+     the frame, a folded cream sheet, a contrasting throw, and large
+     pillows propped high on the headboard. All of it sits on top of
+     the mattress (top y~0.51), never inside it, and none of it is
+     frustum-culled. */
   var cz=-1.3; /* bed model centre in bay space */
-  var duvet=fabric(variant?0xaab49c:0xcbb99b,'bedding');
-  var sheet=fabric(0xf7f3ea,'bedding');
-  var throwMat=fabric(variant?0x44584c:0xa85f3d,'linen');
-  /* duvet over the mattress, from below the pillows to the footboard */
-  B(g,1.42,0.15,1.38,cx,0.545,cz+0.26,duvet,0.07);
-  [-1,1].forEach(function(sg){ /* side drapes hanging over the frame */
-    var drape=B(g,0.07,0.36,1.32,cx+sg*0.725,0.4,cz+0.26,duvet,0.035);
-    drape.rotation.z=sg*0.08;
+  var dress=new THREE.Group();dress.userData.dressing=true;g.add(dress);
+  var duvet=fabric(variant?0x6d8a6e:0xc06a3e,'bedding');
+  var sheet=fabric(0xfff6e8,'bedding');
+  var throwMat=fabric(variant?0xc06a3e:0xe6d7b8,'linen');
+  /* thick duvet over the whole mattress, head to footboard */
+  B(dress,1.52,0.2,1.5,cx,0.57,cz+0.22,duvet,0.08);
+  [-1,1].forEach(function(sg){ /* side drapes hanging outside the frame */
+    var drape=B(dress,0.08,0.44,1.44,cx+sg*0.78,0.42,cz+0.22,duvet,0.035);
+    drape.rotation.z=sg*0.07;
   });
-  /* folded-back top sheet at the head end of the duvet */
-  B(g,1.44,0.055,0.36,cx,0.625,cz-0.3,sheet,0.025);
-  [-0.05,0.32,0.62].forEach(function(fz){ /* soft folds across the duvet */
-    var fold=CY(g,0.032,0.032,1.34,cx,0.618,cz+fz,duvet,10);
+  /* folded-back cream top sheet at the head end of the duvet */
+  B(dress,1.54,0.07,0.38,cx,0.685,cz-0.42,sheet,0.03);
+  [-0.08,0.28,0.58].forEach(function(fz){ /* soft folds across the duvet */
+    var fold=CY(dress,0.036,0.036,1.44,cx,0.672,cz+fz,duvet,12);
     fold.rotation.z=Math.PI/2;fold.castShadow=false;
   });
-  /* throw across the foot, draping over both sides */
-  B(g,1.46,0.05,0.4,cx,0.64,cz+0.7,throwMat,0.025);
+  /* contrasting throw across the foot, draping over both sides */
+  B(dress,1.56,0.06,0.44,cx,0.7,cz+0.64,throwMat,0.028);
   [-1,1].forEach(function(sg){
-    var td=B(g,0.05,0.3,0.38,cx+sg*0.74,0.5,cz+0.7,throwMat,0.02);
+    var td=B(dress,0.06,0.36,0.42,cx+sg*0.8,0.52,cz+0.64,throwMat,0.025);
     td.rotation.z=sg*0.06;
   });
-  /* two sleeping pillows propped on the headboard */
-  [-0.35,0.35].forEach(function(px){
-    var p=B(g,0.66,0.19,0.48,cx+px,0.74,cz-0.7,sheet,0.09);
-    p.rotation.x=-0.42;
+  /* two large sleeping pillows propped high on the headboard */
+  [-0.36,0.36].forEach(function(px){
+    var p=B(dress,0.68,0.24,0.54,cx+px,0.82,cz-0.66,sheet,0.1);
+    p.rotation.x=-0.5;
   });
-  /* two accent cushions in front of them */
-  var acc1=fabric(variant?0xd9c39a:0x7d8b74,'linen');
-  var acc2=fabric(variant?0x7d8b74:0xa85f3d,'boucle');
-  var c1=B(g,0.48,0.48,0.16,cx-0.31,0.76,cz-0.42,acc1,0.08);
-  c1.rotation.set(-0.24,0.1,0.04);
-  var c2=B(g,0.48,0.48,0.16,cx+0.31,0.76,cz-0.42,acc2,0.08);
-  c2.rotation.set(-0.24,-0.1,-0.04);
+  /* two accent cushions in front of them, in the duvet's partner tones */
+  var acc1=fabric(variant?0xe6d7b8:0x7d8b74,'linen');
+  var acc2=fabric(variant?0x44584c:0xe6d7b8,'boucle');
+  var c1=B(dress,0.52,0.52,0.18,cx-0.32,0.84,cz-0.34,acc1,0.09);
+  c1.rotation.set(-0.26,0.08,0.03);
+  var c2=B(dress,0.52,0.52,0.18,cx+0.32,0.84,cz-0.34,acc2,0.09);
+  c2.rotation.set(-0.26,-0.08,-0.03);
+  dress.traverse(function(m){
+    if(m.isMesh){m.frustumCulled=false;m.renderOrder=3;}
+  });
 }
 function completeBedroom(g,variant){
   var s=variant?-1:1;
@@ -2058,14 +2078,14 @@ place(bay('#93826c','#e4d3ae',1.6,6.2),-18,5.5,Math.PI/2,
   img:IMG.loungechair,
   model:[P('loungechair',-1.2,-1.0,0.4),P('loungechair',1.2,-1.0,-0.4),P('sidetable',0,-1.35),P('coffeetable',0,0.45,COFFEE_RY),P('ottoman',0,1.35)]});
 /* bedroom — غرف النوم */
-var bedroomHeroBay=bay('#a08b6d','#e9dcc0',1.6,7.4,null,false);
+var bedroomHeroBay=bay('#a08b6d','#e9dcc0',1.6,5.8,null,false);
 completeBedroom(bedroomHeroBay,0);
 place(bedroomHeroBay,19,24.8,0,
  {name:'غرفة نوم كاملة بسرير خشب كلاسيك',zone:'غرف النوم',price:null,
   desc:'غرفة نوم كاملة: سرير خشب كلاسيك بمفروشاته، كومودينو وأباجورة على كل جانب، خزانة خشب طويلة، شباك وسجادة تحت السرير.',
   specs:[['المقاس','سرير ١٫٤٩ × ٢٫٠٤ م'],['الخامة','خشب طبيعي وقماش'],['المكونات','سرير + كومودينو + خزانة']],
   img:null,
-  model:[P('gothicbed',-0.45,-1.3),P('wardrobe',1.98,-2.05,0,0.065,0.76),P('nightstand',-1.78,-2.05),P('nightstand',0.88,-2.05),ON('vase',1.06,0.745,-1.9,0,0.7),P('bench',-0.45,0.78),P('planter',-2.5,-0.35,0.2)]});
+  model:[P('gothicbed',-0.45,-1.3),P('wardrobe',1.98,-2.05,0,0.065,0.76),P('nightstand',-1.78,-2.05),P('nightstand',0.88,-2.05),P('bench',-0.45,0.78),P('planter',-2.5,-0.35,0.2)]});
 place(bay('#7d7f7c','#e4d3ae',1.7,6.8),38,15,-Math.PI/2,
  {name:'سرير نهاري ووحدة أدراج',zone:'غرف النوم',price:null,
   desc:'السرير النهاري المزخرف جنب وحدة أدراج طويلة بأرفف علوية وترابيزة جانبية، ركن نوم وتخزين متكامل.',
@@ -2185,7 +2205,7 @@ place(bay('#6d5b4a','#e9dcc0',1.7,7.0,0),-38,24.8,0,
   img:IMG.sofa03,
   model:[P('sofa03',-0.8,-1.35),P('coffeetable',-0.8,0.15,COFFEE_RY),P('armchair',1.75,-0.85,-0.45),
          P('bench',1.7,0.75,-0.3),P('shelf',2.75,-1.85),WALL('frame',-0.8,1.76,1.6),ON('vase',-1.15,0.435,0.15)]});
-var bedroomBay2=bay('#8a7460','#e9dcc0',1.65,7.4,1,false);
+var bedroomBay2=bay('#8a7460','#e9dcc0',1.65,5.8,1,false);
 completeBedroom(bedroomBay2,1);
 place(bedroomBay2,38,24.8,0,
  {name:'غرفة نوم كلاسيك كاملة',zone:'غرف النوم',price:null,
@@ -2194,7 +2214,7 @@ place(bedroomBay2,38,24.8,0,
   img:null,
   model:[P('gothicbed',0.45,-1.3),P('wardrobe',-1.98,-2.05,0,0.065,0.76),P('bench',0.45,0.78),
          P('nightstand',1.78,-2.05),P('nightstand',-0.88,-2.05),
-         ON('vase',-1.06,0.745,-1.9,0,0.7),P('planter',2.5,-0.35,-0.2)]});
+         P('planter',2.5,-0.35,-0.2)]});
 
 /* individual pieces along the back wall: one real product per
    display, room to walk around it and see the material up close */
@@ -2576,7 +2596,7 @@ function frontCam(p){
   pos.z=Math.max(-29,Math.min(30.5,pos.z));
   /* bedrooms stand a little higher so the wardrobe's full height
      stays inside the frame instead of cropping at the top */
-  pos.y=p.zone==='غرف النوم'?1.38:1.0;
+  pos.y=p.zone==='غرف النوم'?2.35:1.0; /* over the tall footboard, onto the made bed */
   return pos;
 }
 /* ---- aisle routing: walk the showroom lanes, never over the backs ----
@@ -2723,7 +2743,7 @@ function routeToProduct(p,lookY){
 var VIEWS={
   overview:{hero:[0,18.5],dir:[0.15,1],width:5.8,min:2.2,max:9.2,camY:1.4,lookY:1.0,label:'مدخل المعرض — طقم الاستقبال كامل قدامك'},
   living:{hero:[-19.1,23.3],dir:[0.18,1],width:5.6,min:2.2,max:9.2,camY:1.4,lookY:1.0,label:'الانتريهات — غرفة معيشة كاملة: كنبة وكراسي وترابيزات وأباجورة'},
-  bedroom:{hero:[19.05,22.85],dir:[-0.35,1],width:5.8,min:2.2,max:10.4,camY:1.65,lookY:1.25,label:'غرف النوم — سرير مفروش وكومودينو وأباجورات وخزانة'},
+  bedroom:{hero:[18.85,23.05],dir:[-0.22,1],width:5.4,min:2.2,max:6.4,camY:2.45,lookY:1.0,label:'غرف النوم — سرير مفروش وكومودينو وأباجورات وخزانة'},
   dining:{hero:[-38.8,-16],dir:[1,0.15],width:5.4,min:2.2,max:9.0,camY:1.4,lookY:1.0,label:'السفرة — غرفة سفرة كاملة: ترابيزة و٦ كراسي وخزانة وأباجورة'},
   corner:{hero:[39.0,-6.4],dir:[-1,0.18],width:5.4,min:2.2,max:9.0,camY:1.4,lookY:1.0,label:'ركنات وكراسي — ركن معيشة كامل بكنبة وكرسي وأباجورة'},
   decor:{hero:[0,18.5],dir:[-0.25,1],width:5.6,min:2.2,max:9.0,camY:1.4,lookY:1.0,label:'عروض المعرض في الممر الرئيسي'},
@@ -2797,7 +2817,7 @@ function tourStep(){
     return;
   }
   var p=products[tourStops[tourIdx]];tourIdx++;
-  var tourLookY=p.zone==='غرف النوم'?1.18:0.88;
+  var tourLookY=p.zone==='غرف النوم'?1.0:0.88;
   var travel=routeToProduct(p,tourLookY);
   zoneLabel.textContent='جولة — '+p.name+(p.price?' • '+fmt(p.price)+' ج.م':'');
   tourTimer=setTimeout(function(){
@@ -2922,9 +2942,9 @@ function selectProduct(i,glide){
     if(mainFile&&!modelReady[mainFile]){
       toast('بنحمّل «'+p.name+'»… ثواني ويظهر قدامك');
       whenModelReady(mainFile,function(){
-        if(selected===i)routeToProduct(p,0.72);
+        if(selected===i)routeToProduct(p,p.zone==='غرف النوم'?1.0:0.72);
       });
-    }else routeToProduct(p,0.72);
+    }else routeToProduct(p,p.zone==='غرف النوم'?1.0:0.72);
   }
 }
 document.getElementById('cardClose').addEventListener('click',function(){
