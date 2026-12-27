@@ -315,7 +315,7 @@ var LIGHT_MODES={
     hemiSky:new THREE.Color(0xeaf2ff),hemiGround:new THREE.Color(0x8a7a66),
     sunColor:new THREE.Color(0xfff1dc),pointColor:new THREE.Color(0xffd9a3),
     winColor:new THREE.Color(0x7e97a3),skyColor:new THREE.Color(0x7b95a2)},
-  night:{exposure:1.06,hemi:0.27,amb:0.05,sun:0.24,point:mobileGL?54:48,spot:235,win:0.1,sky:0.03,lamp:1.8,env:0.36,
+  night:{exposure:1.1,hemi:0.46,amb:0.16,sun:0.24,point:mobileGL?60:54,spot:235,win:0.1,sky:0.03,lamp:1.8,env:0.55,
     bg:new THREE.Color(0x0a0e14),fog:new THREE.Color(0x14100c),
     hemiSky:new THREE.Color(0x2a3a55),hemiGround:new THREE.Color(0x1c140d),
     sunColor:new THREE.Color(0x9db8e8),pointColor:new THREE.Color(0xffc98a),
@@ -1900,13 +1900,13 @@ place(bay('#a08b6d','#e9dcc0',1.6,6.6),19,24.8,0,
   desc:'سرير نهاري بإطار خشب ومرتبة بيضاء وغطاء مزخرف بالورد، مع ترابيزتين جانبيتين على الجانبين.',
   specs:[['المقاس','١٫٩٧ × ٠٫٨٥ م'],['الخامة','خشب وقماش'],['المكونات','سرير + ترابيزتين']],
   img:IMG.daybed,
-  model:[P('daybed',0,-1.25),P('nightstand',-1.5,-1.4),P('nightstand',1.5,-1.4),ON('desklamp',-1.5,0.745,-1.45,0.5)]});
+  model:[P('daybed',0,-1.25),P('nightstand',-1.5,-1.4),P('nightstand',1.5,-1.4)]});
 place(bay('#7d7f7c','#e4d3ae',1.7,6.8),38,15,-Math.PI/2,
  {name:'سرير نهاري ووحدة أدراج',zone:'غرف النوم',price:null,
   desc:'السرير النهاري المزخرف جنب وحدة أدراج طويلة بأرفف علوية وترابيزة جانبية، ركن نوم وتخزين متكامل.',
   specs:[['المقاس','سرير ١٫٩٧ م'],['الخامة','خشب وقماش'],['المكونات','سرير + أدراج + ترابيزة']],
   img:IMG.daybed,
-  model:[P('daybed',-0.85,-1.2),P('drawers',1.8,-1.6),P('nightstand',0.6,-1.45),ON('desklamp',0.6,0.745,-1.5,-0.4)]});
+  model:[P('daybed',-0.85,-1.2),P('drawers',1.8,-1.6),P('nightstand',0.6,-1.45)]});
 place(bay('#8c7a63','#d9c39a',1.9,6.8),38,5.5,-Math.PI/2,
  {name:'وحدة أدراج وخزانة خشبية',zone:'غرف النوم',price:null,
   desc:'وحدة أدراج بأربعة أدراج ورفين علويين جنب خزانة خشبية منخفضة بضلف مضلعة، تخزين عملي بشكل أنيق.',
@@ -2020,7 +2020,7 @@ products.forEach(function(p,pi){
   /* key displays get a real spot; the rest ride the raised night
      ambient/points — 22 spotlights would sink phone GPUs */
   if(softwareGL||[0,3,5,8,9,10,12,14,16,18,19,21].indexOf(pi)<0)return;
-  var sp=new THREE.SpotLight(0xffe2b8,58,18,0.66,0.85,1.5);
+  var sp=new THREE.SpotLight(0xffe2b8,58,18,0.82,0.95,1.5);
   sp.position.set(p.center.x+p.front.x*3.4,4.7,p.center.z+p.front.z*3.4);
   sp.target.position.set(p.center.x,0.75,p.center.z);
   scene.add(sp);scene.add(sp.target);productSpots.push(sp);
@@ -2217,7 +2217,7 @@ hallProps.forEach(function(sp){sp.hall=true;if(sp.y>3)sp.flat=true;});
 })();
 
 /* ---------- camera: one continuous move, never a cut ---------- */
-var cam={pos:new THREE.Vector3(1.2,1.5,29.8),yaw:0.07,pitch:-0.04};
+var cam={pos:new THREE.Vector3(1.1,1.34,26.6),yaw:0.07,pitch:-0.04};
 var tween=null,tourTimer=null,touring=false;
 var reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function lookAngles(from,to){
@@ -2258,16 +2258,22 @@ function frontDir(p){
   return Math.abs(f.z)>0.9?opts[0]:(opts[0].z>opts[1].z?opts[0]:opts[1]);
 }
 function viewDistFor(p){
-  /* close enough that the set fills the frame and its texture reads;
-     portrait phones stand only a little farther back than landscape */
+  /* close and low: the set fills most of the frame width and height,
+     minimal empty rug/floor. Portrait phones stand only a little
+     farther back than landscape so the hero is not cropped away. */
   var aspect=innerWidth/Math.max(1,innerHeight);
-  return p.viewDist*(aspect>=1.25?0.55:aspect>=0.85?0.62:0.68);
+  return p.viewDist*(aspect>=1.25?0.4:aspect>=0.85?0.47:0.54);
+}
+function heroPoint(p,y){
+  /* the main piece stands toward the backdrop, not at the bay centre */
+  return new THREE.Vector3(p.center.x-p.front.x*0.85,y==null?0.72:y,
+    p.center.z-p.front.z*0.85);
 }
 function frontCam(p){
-  var pos=p.center.clone().addScaledVector(frontDir(p),viewDistFor(p));
+  var pos=heroPoint(p,0).addScaledVector(frontDir(p),viewDistFor(p));
   pos.x=Math.max(-46,Math.min(46,pos.x));
   pos.z=Math.max(-29,Math.min(30.5,pos.z));
-  pos.y=1.24;
+  pos.y=1.12;
   return pos;
 }
 /* ---- aisle routing: walk the showroom lanes, never over the backs ----
@@ -2279,7 +2285,7 @@ var LANES_X=[-31,-12.3,-5.5,5.5,12.3,31];
 var CROSS_Z=[25.5,20.5,10.25,0,-11,-21.5];
 var displayRects=products.map(function(p){
   var south=Math.abs(p.front.z)>0.9;
-  return {x:p.center.x,z:p.center.z,hx:south?3.4:2.7,hz:south?2.7:3.4};
+  return {x:p.center.x,z:p.center.z,hx:south?3.4:2.7,hz:south?2.7:3.4,fx:p.front.x,fz:p.front.z};
 });
 function segmentClear(ax,az,bx,bz){
   var len=Math.hypot(bx-ax,bz-az),steps=Math.max(2,Math.ceil(len/0.4));
@@ -2397,7 +2403,7 @@ function routeToPoint(pos,look){
    in front of it, otherwise walk the aisles and arrive facing it. */
 function routeToProduct(p,lookY){
   var pos=frontCam(p);
-  var look=new THREE.Vector3(p.center.x,lookY==null?0.85:lookY,p.center.z);
+  var look=heroPoint(p,lookY==null?0.72:lookY);
   var rel=cam.pos.clone().sub(p.center);rel.y=0;
   var facing=rel.length()>0.01?rel.normalize().dot(p.front):1;
   var dist=cam.pos.distanceTo(pos);
@@ -2406,26 +2412,36 @@ function routeToProduct(p,lookY){
   }
   return routeToPoint(pos,look);
 }
-/* Each section opens standing low in its own lane, square in front of
-   the nearest set so the product fills the frame with its front to the
-   camera and the next set reads beyond it — never a distant view over
-   partition backs with the furniture small at the far wall. */
+/* Each section opens low and close, square in front of its hero set:
+   the distance is solved from the frame width the set should fill at
+   this aspect, so on a wide screen the camera steps right in and on a
+   portrait phone it stands only a little farther back — the product
+   fills most of the frame either way, with minimal empty floor. */
 var VIEWS={
-  overview:{pos:new THREE.Vector3(1.2,1.5,29.8),look:new THREE.Vector3(0.4,0.95,18.8),label:'مدخل المعرض — امشِ في الممر الرئيسي وشوف وشوش المنتجات'},
-  living:{pos:new THREE.Vector3(-15.1,1.24,15.1),look:new THREE.Vector3(-19.2,0.75,15.9),label:'قسم الانتريهات — وشوش المنتجات قدامك'},
-  /* square in front of the daybed itself (world 19, 23.55), eye level,
-     close enough that the bed fills the frame on a phone */
-  bedroom:{pos:new THREE.Vector3(18.5,1.24,27.9),look:new THREE.Vector3(19,0.88,23.55),label:'قسم غرف النوم — السرير قدامك على طول'},
-  dining:{pos:new THREE.Vector3(-15.0,1.24,-6.7),look:new THREE.Vector3(-19.0,0.8,-6.0),label:'قسم السفرة — وشوش المنتجات قدامك'},
-  corner:{pos:new THREE.Vector3(14.9,1.24,-6.5),look:new THREE.Vector3(18.8,0.8,-7.1),label:'قسم الركنات والكراسي — وشوش المنتجات قدامك'},
-  decor:{pos:new THREE.Vector3(1.7,1.3,24.4),look:new THREE.Vector3(-0.3,0.8,18.4),label:'عروض المعرض في الممر الرئيسي'}
+  overview:{hero:[0.2,18.7],dir:[0.12,1],width:6.4,min:3.4,max:6.4,camY:1.18,lookY:0.85,label:'مدخل المعرض — طقم المدخل قدامك على طول'},
+  living:{hero:[-19.2,15.9],dir:[1,0.08],width:5.0,min:2.6,max:4.2,camY:1.12,lookY:0.8,label:'قسم الانتريهات — وشوش المنتجات قدامك'},
+  bedroom:{hero:[19,23.55],dir:[-0.06,1],width:4.6,min:2.5,max:3.9,camY:1.08,lookY:0.82,label:'قسم غرف النوم — السرير قدامك على طول'},
+  dining:{hero:[-19.15,-6],dir:[1,-0.06],width:4.8,min:2.6,max:4.2,camY:1.12,lookY:0.8,label:'قسم السفرة — وشوش المنتجات قدامك'},
+  corner:{hero:[19,-6.1],dir:[-1,0.06],width:4.8,min:2.6,max:4.2,camY:1.12,lookY:0.8,label:'قسم الركنات والكراسي — وشوش المنتجات قدامك'},
+  decor:{hero:[0.2,18.7],dir:[0.35,1],width:5.6,min:3.0,max:5.6,camY:1.14,lookY:0.82,label:'عروض المعرض في الممر الرئيسي'}
 };
+function viewPos(v){
+  var aspect=innerWidth/Math.max(1,innerHeight);
+  var dist=(v.width/2)/(Math.tan(28*Math.PI/180)*aspect);
+  dist=Math.max(v.min,Math.min(v.max,dist));
+  var len=Math.hypot(v.dir[0],v.dir[1]);
+  return {
+    pos:new THREE.Vector3(v.hero[0]+v.dir[0]/len*dist,v.camY,v.hero[1]+v.dir[1]/len*dist),
+    look:new THREE.Vector3(v.hero[0],v.lookY,v.hero[1])
+  };
+}
 var zoneLabel=document.getElementById('zoneLabel');
 var zoneBtns=document.querySelectorAll('#zones button');
 function goZone(name){
   stopTour();
   var v=VIEWS[name];if(!v)return;
-  routeToPoint(v.pos,v.look);
+  var vp=viewPos(v);
+  routeToPoint(vp.pos,vp.look);
   zoneLabel.textContent=v.label;
   zoneBtns.forEach(function(b){b.classList.toggle('active',b.dataset.zone===name);});
 }
@@ -2445,22 +2461,23 @@ function stopTour(){
 function tourStep(){
   if(!touring)return;
   if(tourIdx>=tourStops.length){
-    var v=VIEWS.overview;
-    var dur=routeToPoint(v.pos,v.look);
+    var vp=viewPos(VIEWS.overview);
+    var dur=routeToPoint(vp.pos,vp.look);
     zoneLabel.textContent='خلصت الجولة — رجعنا لمدخل المعرض';
     zoneBtns.forEach(function(b){b.classList.toggle('active',b.dataset.zone==='overview');});
     tourTimer=setTimeout(function(){tourIdx=0;tourStep();},dur*1000+4200);
     return;
   }
   var p=products[tourStops[tourIdx]];tourIdx++;
-  var travel=routeToProduct(p,0.85);
+  var travel=routeToProduct(p,0.72);
   zoneLabel.textContent='جولة — '+p.name+(p.price?' • '+fmt(p.price)+' ج.م':'');
   tourTimer=setTimeout(function(){
     if(!touring)return;
-    var dx=cam.pos.x-p.center.x,dz=cam.pos.z-p.center.z;
+    var hp=heroPoint(p,0.72);
+    var dx=cam.pos.x-hp.x,dz=cam.pos.z-hp.z;
     var r=Math.hypot(dx,dz),a0=Math.atan2(dx,dz);
-    tween={start:performance.now(),dur:3.6,orbit:{cx:p.center.x,cz:p.center.z,r:r,
-      a0:a0,a1:a0+0.22,y:cam.pos.y,lookY:0.85}};
+    tween={start:performance.now(),dur:3.6,orbit:{cx:hp.x,cz:hp.z,r:r,
+      a0:a0,a1:a0+0.22,y:cam.pos.y,lookY:0.72}};
     tourTimer=setTimeout(tourStep,3700);
   },travel*1000+150);
 }
@@ -2571,7 +2588,7 @@ function selectProduct(i,glide){
   requestAnimationFrame(function(){card.classList.add('open');});
   if(glide){
     stopTour();
-    routeToProduct(p,0.85);
+    routeToProduct(p,0.72);
     zoneLabel.textContent=p.name+(p.price?' — '+fmt(p.price)+' ج.م':' — اطلب السعر');
   }
 }
@@ -2764,14 +2781,16 @@ renderer.domElement.addEventListener('wheel',function(e){
 function clampCam(){
   cam.pos.x=Math.max(-47,Math.min(47,cam.pos.x));
   cam.pos.z=Math.max(-30,Math.min(31.5,cam.pos.z));
-  cam.pos.y=Math.max(1.2,Math.min(10.2,cam.pos.y));
+  cam.pos.y=Math.max(1.02,Math.min(10.2,cam.pos.y));
   if(cam.pos.y<2.7){
     for(var i=0;i<displayRects.length;i++){
-      var d=displayRects[i],hx=d.hx+0.35,hz=d.hz+0.35;
-      var dx=cam.pos.x-d.x,dz=cam.pos.z-d.z;
+      var d=displayRects[i],south=Math.abs(d.fz)>0.9;
+      var cx=d.x-d.fx*1.05,cz=d.z-d.fz*1.05;
+      var hx=south?3.2:1.55,hz=south?1.55:3.2;
+      var dx=cam.pos.x-cx,dz=cam.pos.z-cz;
       if(Math.abs(dx)<hx&&Math.abs(dz)<hz){
-        if(hx-Math.abs(dx)<hz-Math.abs(dz))cam.pos.x=d.x+(dx<0?-hx:hx);
-        else cam.pos.z=d.z+(dz<0?-hz:hz);
+        if(hx-Math.abs(dx)<hz-Math.abs(dz))cam.pos.x=cx+(dx<0?-hx:hx);
+        else cam.pos.z=cz+(dz<0?-hz:hz);
       }
     }
   }
@@ -2808,7 +2827,7 @@ document.getElementById('upBtn').addEventListener('click',function(){
   tween=null;stopTour();heightTarget=Math.min(10.2,cam.pos.y+4.5);
 });
 document.getElementById('downBtn').addEventListener('click',function(){
-  tween=null;stopTour();heightTarget=Math.max(1.6,cam.pos.y-4.5);
+  tween=null;stopTour();heightTarget=Math.max(1.08,cam.pos.y-4.5);
 });
 var keys={};
 addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;});
@@ -2840,12 +2859,12 @@ function animate(now){
       var pt=Math.min((performance.now()-tween.start)/(tween.dur*1000),1);
       var pd=smooth(pt)*tween.length;
       var pp=pathPointAt(pd);
-      var y=1.62+(tween.fromY-1.62)*Math.max(0,1-pd/10);
+      var y=1.36+(tween.fromY-1.36)*Math.max(0,1-pd/10);
       var remain=tween.length-pd;
-      if(remain<4)y+=(tween.endY-1.62)*(1-remain/4);
-      cam.pos.set(pp.x,Math.max(1.28,y),pp.z);
+      if(remain<4)y+=(tween.endY-1.36)*(1-remain/4);
+      cam.pos.set(pp.x,Math.max(1.02,y),pp.z);
       var ahead=pathPointAt(pd+2.4);
-      var lookPoint=new THREE.Vector3(ahead.x,Math.max(1.35,cam.pos.y-0.55),ahead.z);
+      var lookPoint=new THREE.Vector3(ahead.x,Math.max(1.02,cam.pos.y-0.42),ahead.z);
       if(remain<9)lookPoint.lerp(tween.lookTo,smooth(1-remain/9));
       if(pd<3)lookPoint.lerpVectors(tween.lookFrom,lookPoint,smooth(pd/3));
       if(cam.pos.distanceTo(lookPoint)>0.6){
@@ -2882,7 +2901,7 @@ function animate(now){
       var speed=cam.pos.y>6?13:7.5;
       cam.pos.addScaledVector(f,mz*speed*dt);
       cam.pos.addScaledVector(r,mx*speed*dt);
-      if(cam.pos.y>3.2&&!keys['shift'])cam.pos.y+=(1.62-cam.pos.y)*Math.min(1,dt*1.4);
+      if(cam.pos.y>3.2&&!keys['shift'])cam.pos.y+=(1.3-cam.pos.y)*Math.min(1,dt*1.4);
       clampCam();
     }
     if(heightTarget!=null){
@@ -2925,8 +2944,13 @@ addEventListener('resize',function(){
   renderer.setSize(innerWidth,innerHeight);
 });
 if(!reduced){
-  flyTo(new THREE.Vector3(1.2,1.52,27.9),new THREE.Vector3(0.4,0.95,18.8),5.2,
-    [new THREE.Vector3(1.9,1.6,29.2),new THREE.Vector3(1.6,1.56,28.6)]);
+  var ov=viewPos(VIEWS.overview);
+  flyTo(ov.pos,ov.look,4.6,
+    [new THREE.Vector3(1.7,1.3,25.6),new THREE.Vector3(1.2,1.22,24.2)]);
+}else{
+  var ov2=viewPos(VIEWS.overview);
+  cam.pos.copy(ov2.pos);
+  var oa=lookAngles(cam.pos,ov2.look);cam.yaw=oa.yaw;cam.pitch=oa.pitch;
 }
 setTimeout(function(){toast('ده معرضنا — دوس على أي منتج، وقرّب بصابعين تشوف خامته');},700);
 },30);});
