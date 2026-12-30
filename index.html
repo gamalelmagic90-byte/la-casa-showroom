@@ -49,8 +49,8 @@
 
   #hint{position:fixed;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));right:50%;transform:translateX(50%);z-index:15;padding:6px 18px;border-radius:999px;font-size:13px;font-weight:600;color:#f3e7d3;pointer-events:none;white-space:nowrap;transition:opacity .8s}
   @media(max-width:640px){
-  #card{padding:9px 11px 8px;max-height:42dvh;width:min(342px,calc(100vw - 16px))}
-  #cardPhoto{height:58px;margin-bottom:5px}
+  #card{padding:9px 11px 8px;max-height:46dvh;width:min(342px,calc(100vw - 16px))}
+  #cardPhotos{margin-bottom:5px}#cardPhotos img{height:98px}
   #cardPhotoCap{display:none!important}
   #cardName{font-size:16.5px}
   #cardDesc{margin:2px 0 6px;font-size:12px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -67,7 +67,9 @@
   #card.open{transform:translate(50%,0);visibility:visible;transition:transform .45s cubic-bezier(.22,1,.36,1)}
   #card[hidden],#cart[hidden]{display:none!important}
   #card{max-height:min(560px,calc(100dvh - 28px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))));overflow-y:auto;overscroll-behavior:contain}
-  #cardPhoto{display:none;width:100%;height:108px;object-fit:cover;border-radius:14px;margin-bottom:11px;background:#2a2118}
+  #cardPhotos{display:none;gap:7px;margin-bottom:11px}
+  #cardPhotos img{flex:1 1 0;min-width:0;width:100%;height:152px;object-fit:contain;border-radius:14px;background:radial-gradient(circle at 50% 42%,#3a2d1e,#211910 78%)}
+  #cardPhotos img:first-child{flex:1.5 1 0}
   #cardPhotoCap{display:none;font-size:11.5px;font-weight:700;color:#c9b18c;margin:-6px 0 10px}
   #cardClose{position:absolute;top:10px;left:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:17px;cursor:pointer}
   #cardZone{display:inline-block;font-size:11px;font-weight:800;color:#1c1206;background:#e8b06a;border-radius:999px;padding:2px 10px;margin-bottom:5px}
@@ -102,6 +104,31 @@
   #editNote{font-size:12px;color:#c9b18c;margin-top:8px;line-height:1.6}
   #callBtn{display:flex;align-items:center;font-family:inherit;background:transparent;cursor:pointer;border:1px solid rgba(255,214,150,.5);border-radius:13px;padding:10px 13px;color:#ffd9a0;font-weight:900;font-size:14px;text-decoration:none;min-height:44px;white-space:nowrap}
 
+  @media(min-width:641px){
+    #card{left:16px;right:auto;bottom:auto;top:calc(max(10px,env(safe-area-inset-top)) + 104px);
+      width:min(340px,calc(100vw - 32px));max-height:calc(100dvh - 278px);
+      transform:translate(-125%,0)}
+    #card.open{transform:translate(0,0)}
+  }
+
+  /* loading cover: the empty hall and its markers stay hidden until
+     the entrance, living and bedroom heroes are actually standing */
+  #loading{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:13px;padding:24px;text-align:center;
+    background:radial-gradient(circle at 50% 38%,#2c2013,#14100c 74%);transition:opacity .7s}
+  #loading.done{opacity:0;pointer-events:none}
+  #loading h1{margin:0;font-size:26px;font-weight:900;color:#ffe9c4}
+  #loading p{margin:0;font-size:14.5px;font-weight:600;color:#c9b18c;line-height:1.7}
+  #loadBarWrap{width:min(330px,82vw);height:9px;border-radius:999px;
+    background:rgba(255,255,255,.12);overflow:hidden}
+  #loadBar{height:100%;width:3%;border-radius:999px;
+    background:linear-gradient(90deg,#d99a4e,#f0bc74);transition:width .45s}
+  #loadCount{font-size:13.5px;font-weight:800;color:#ffd9a0}
+  body.loading #markers{display:none}
+  #loadOpen{display:none;border:1px solid rgba(255,214,150,.5);background:transparent;
+    color:#ffd9a0;border-radius:999px;padding:11px 24px;font-family:inherit;
+    font-size:14.5px;font-weight:900;cursor:pointer;min-height:46px}
+
   /* cart drawer */
   #cart{position:fixed;z-index:40;top:0;bottom:0;left:0;width:min(360px,88vw);transform:translateX(-105%);transition:transform .45s cubic-bezier(.22,1,.36,1),visibility 0s .45s;visibility:hidden;padding:20px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));display:flex;flex-direction:column;border-radius:0 24px 24px 0}
   #cart.open{transform:none;visibility:visible;transition:transform .45s cubic-bezier(.22,1,.36,1)}
@@ -131,8 +158,8 @@
   /* compact visitor card on phones: under two-fifths of the screen,
      product stays visible above it, nothing clipped */
   @media(max-width:640px){
-    #card{width:min(342px,calc(100vw - 16px));max-height:40dvh;padding:9px 11px 8px}
-    #cardPhoto{height:54px;margin-bottom:5px}
+    #card{width:min(342px,calc(100vw - 16px));max-height:46dvh;padding:9px 11px 8px}
+    #cardPhotos{margin-bottom:5px}#cardPhotos img{height:98px}
     #cardPhotoCap{display:none!important}
     #cardZone{margin-bottom:3px}
     #cardName{font-size:16.5px}
@@ -145,7 +172,7 @@
   }
 </style>
 </head>
-<body>
+<body class="loading">
 <div id="scene"></div>
 <div id="markers"></div>
 
@@ -186,7 +213,7 @@
 
 <section id="card" class="glass" aria-live="polite" hidden>
   <button id="cardClose" aria-label="اقفل">✕</button>
-  <img id="cardPhoto" alt="">
+  <div id="cardPhotos"></div>
   <div id="cardPhotoCap">صورة المنتج الحقيقية — قارن الشكل والخامة بالمجسم اللي قدامك</div>
   <span id="cardZone"></span>
   <h2 id="cardName"></h2>
@@ -227,6 +254,13 @@
 </aside>
 
 <div id="modelLoading" class="glass">بنحمّل منتجات المعرض…</div>
+<div id="loading" role="status" aria-live="polite">
+  <h1>بنجهّز المعرض ليك</h1>
+  <p>بنحمّل المجسمات الحقيقية بخاماتها الكاملة،<br>ثواني وتشوف الأطقم كاملة قدامك</p>
+  <div id="loadBarWrap"><div id="loadBar"></div></div>
+  <div id="loadCount">بنبدأ التحميل…</div>
+  <button id="loadOpen" type="button">افتح المعرض دلوقتي</button>
+</div>
 <div id="toast" class="glass"></div>
 <div id="err"></div>
 
@@ -268,9 +302,9 @@ try{
 }catch(e){}
 var renderer=new THREE.WebGLRenderer({antialias:!softwareGL,powerPreference:'high-performance'});
 var pixelRatioCap=softwareGL?0.45:Math.min(window.devicePixelRatio||1,2.0);
-var pixelRatio=softwareGL?0.45:Math.min(window.devicePixelRatio||1,mobileGL?1.85:1.9);
-var pixelRatioFloor=mobileGL?1.42:1.35;
-var maxAnisotropy=softwareGL?2:(mobileGL?4:8);
+var pixelRatio=softwareGL?0.45:Math.min(window.devicePixelRatio||1,2.0);
+var pixelRatioFloor=mobileGL?1.6:1.5;
+var maxAnisotropy=softwareGL?2:8;
 renderer.setPixelRatio(pixelRatio);
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=!softwareGL;
@@ -346,12 +380,12 @@ var LIGHT_MODES={
     bg:new THREE.Color(0xd7dee2),fog:new THREE.Color(0xe3d9c8),
     hemiSky:new THREE.Color(0xeaf2ff),hemiGround:new THREE.Color(0x8a7a66),
     sunColor:new THREE.Color(0xfff1dc),pointColor:new THREE.Color(0xffd9a3),
-    winColor:new THREE.Color(0xb9cdd6),skyColor:new THREE.Color(0xc3d5dd)},
-  night:{exposure:1.16,hemi:softwareGL?0.72:0.64,amb:softwareGL?0.3:0.24,sun:0.3,point:mobileGL?82:74,spot:310,fill:130,win:0.16,sky:0.05,lamp:2.5,env:0.78,
+    winColor:new THREE.Color(0xb9cdd6),skyColor:new THREE.Color(0xc3d5dd),winTint:new THREE.Color(0xffffff)},
+  night:{exposure:1.16,hemi:softwareGL?0.72:0.64,amb:softwareGL?0.3:0.24,sun:0.3,point:mobileGL?82:74,spot:310,fill:130,win:0.045,sky:0.03,lamp:2.5,env:0.78,
     bg:new THREE.Color(0x0a0e14),fog:new THREE.Color(0x14100c),
     hemiSky:new THREE.Color(0x3a4a63),hemiGround:new THREE.Color(0x33241a),
     sunColor:new THREE.Color(0x9db8e8),pointColor:new THREE.Color(0xffc98a),
-    winColor:new THREE.Color(0x24344d),skyColor:new THREE.Color(0x1a2636)}
+    winColor:new THREE.Color(0x1c2a42),skyColor:new THREE.Color(0x111c2c),winTint:new THREE.Color(0x27354d)}
 };
 var lightMode='day';
 var lightSettled=false;
@@ -369,7 +403,7 @@ function setLightMode(mode){
      flip: the sun never moves, and either one stalls the phone. */
 }
 var LIGHT_NUM=['exposure','hemi','amb','sun','point','spot','fill','win','sky','lamp','env'];
-var LIGHT_COL=['bg','fog','hemiSky','hemiGround','sunColor','pointColor','winColor','skyColor'];
+var LIGHT_COL=['bg','fog','hemiSky','hemiGround','sunColor','pointColor','winColor','skyColor','winTint'];
 function stepLighting(dt){
   if(lightSettled)return; /* settled lighting costs nothing per frame */
   var k=Math.min(1,dt*2.2),c=lightCur,t=lightTarget;
@@ -387,12 +421,13 @@ function stepLighting(dt){
   productSpots.forEach(function(sp){sp.intensity=sp.visible?c.spot:0;});
   nightFillLights.forEach(function(sp){sp.intensity=sp.visible?c.fill:0;});
   scene.background.copy(c.bg);scene.fog.color.copy(c.fog);
-  windowMats.forEach(function(m){m.emissiveIntensity=c.win;m.emissive.copy(c.winColor);if(!m.map)m.color.copy(c.winColor);});
+  windowMats.forEach(function(m){m.emissiveIntensity=c.win;m.emissive.copy(c.winColor);m.color.copy(c.winTint);});
   scene.environmentIntensity=c.env;
   if(typeof M!=='undefined'&&M.skylight){M.skylight.emissiveIntensity=c.sky;M.skylight.emissive.copy(c.skyColor);M.skylight.color.copy(c.skyColor);}
   lampMats.forEach(function(m){m.emissiveIntensity=c.lamp;});
   signMats.forEach(function(m){m.emissiveIntensity=0.42+c.lamp*0.34;});
   if(typeof coveMat!=='undefined')coveMat.emissiveIntensity=0.25+c.lamp*0.85;
+  if(typeof HALL!=='undefined'&&HALL.ceiling)HALL.ceiling.emissiveIntensity=0.02+c.sky*0.34;
 }
 
 /* ---------- canvas textures ---------- */
@@ -570,13 +605,13 @@ function startDeferredTextures(){
   if(deferredTexStarted)return;deferredTexStarted=true;
   var active=0;
   (function pump(){
-    while(active<2&&deferredTexQueue.length){
+    while(active<3&&deferredTexQueue.length){
       var job=deferredTexQueue.shift();active++;
       loadPhotoTex(job.name,job.tex,function(){active--;pump();});
     }
   })();
 }
-setTimeout(startDeferredTextures,mobileGL?7000:3000);
+setTimeout(startDeferredTextures,mobileGL?4200:2200);
 function photoTex(name,linear){
   if(photoTexCache[name])return photoTexCache[name];
   var t=new THREE.Texture(texPlaceholder(name));
@@ -957,7 +992,11 @@ function sign(parent,text,x,y,z,ry,scale,hang){
   var tex=makeTex(2048,384,function(g){
     g.fillStyle='#2b1f13';g.fillRect(0,0,2048,384);
     g.strokeStyle='#e0aa54';g.lineWidth=12;g.strokeRect(26,26,1996,332);
-    g.fillStyle='#fff3d9';g.font='800 '+(text.length>10?176:216)+'px Tahoma, sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#fff3d9';g.textAlign='center';g.textBaseline='middle';
+    var fs=text.length>10?190:232;
+    g.font='800 '+fs+'px Tahoma, sans-serif';
+    var tw=g.measureText(text).width;
+    if(tw>1880){fs=Math.floor(fs*1880/tw);g.font='800 '+fs+'px Tahoma, sans-serif';}
     g.fillText(text,1024,202);
   });
   tex.anisotropy=Math.min(maxAnisotropy,renderer.capabilities.getMaxAnisotropy());
@@ -973,10 +1012,11 @@ function sign(parent,text,x,y,z,ry,scale,hang){
   m.position.z=0.052;g.add(m);
   var back=new THREE.Mesh(new THREE.PlaneGeometry(8.4,1.64),signMat);
   back.position.z=-0.052;back.rotation.y=Math.PI;g.add(back);
-  if(hang)[-3.4,3.4].forEach(function(dx){
+  if(hang)[-3.95,3.95].forEach(function(dx){
     var top=y+0.87*scale;
     var rod=CY(parent,0.011,0.011,Math.max(0.1,10.6-top),
-      x+dx*scale*Math.cos(ry||0),(10.6+top)/2,z-dx*scale*Math.sin(ry||0),M.brass,6);
+      x+dx*scale*Math.cos(ry||0)-0.1*Math.sin(ry||0),(10.6+top)/2,
+      z-dx*scale*Math.sin(ry||0)-0.1*Math.cos(ry||0),M.brass,6);
     rod.castShadow=false;
   });
   return g;
@@ -1928,12 +1968,12 @@ var hall=new THREE.Group();scene.add(hall);
   for(var mx=-46;mx<=46;mx+=9.2){
   }
   /* department signs hung over each quarter + the avenue offers */
-  sign(hall,'الانتريهات',-10,3.38,10,0,0.62,true);
-  sign(hall,'غرف النوم',10,3.38,10,0,0.62,true);
-  sign(hall,'السفرة',-10,3.38,-6,0,0.62,true);
-  sign(hall,'ركنات وكراسي',10,3.38,-6,0,0.62,true);
-  sign(hall,'عروض المعرض',0,2.78,18.8,0,0.31,true);
-  sign(hall,'قطع فردية',0,3.28,-20.5,0,0.56,true);
+  sign(hall,'الانتريهات',-10,3.42,10,0,0.56,true);
+  sign(hall,'غرف النوم',10,3.42,10,0,0.56,true);
+  sign(hall,'السفرة',-10,3.42,-6,0,0.56,true);
+  sign(hall,'ركنات وكراسي',10,3.42,-6,0,0.56,true);
+  sign(hall,'عروض المعرض',0,3.08,18.1,0,0.28,true);
+  sign(hall,'قطع فردية',0,3.34,-20.5,0,0.52,true);
   /* avenue and entrance lanes stay clear: no planter or bench boxes
      standing in the walkway or in the background of the entrance */
 })();
@@ -2460,13 +2500,15 @@ place(bay('#7d7466','#d9c39a',1.7,7.0),18,-16,-Math.PI/2,
          P('sidetall',1.9,-1.5),ON('desklamp',1.9,0.805,-1.5,-0.3,0.55),
          ON('pillows',-0.4,0.5,-1.78,0,0.9),ON('antiquevase',-0.75,0.565,-0.38,0,0.8)]});
 /* avenue islands: featured offers + showroom dressing */
-place(bay('#7a5c4a','#e6d3ae',1.65,7.0),0,19.5,0,
- {name:'طقم المدخل الكلاسيك الكريمي',zone:'عروض المعرض',price:null,
-  desc:'في قلب المدخل: الكنبة الكلاسيك الكريمي بوسائد ملونة وكرسي فيكتوري منجد وترابيزة قهوة دائرية بسطح رخامي عليها فازة خزف مزخرفة.',
-  specs:[['المقاس','كنبة ١٫٥٧ م'],['الخامة','قماش كريمي وخشب غامق'],['المكونات','كنبة + كرسي + ترابيزة']],
-  img:IMG.sofa01,
-  model:[P('sofa01',-0.65,-1.4),P('roundcoffee',-0.65,-0.18,0,0.045,0.85),P('victorianchair',1.65,-1.1,-0.38),
-         ON('pillows',-0.65,0.44,-1.51,0,0.85),ON('antiquevase',-0.9,0.465,-0.18,0,0.8)]});
+place(bay('#7a5c4a','#e6d3ae',1.65,6.6),0,19.5,0,
+ {name:'طقم مدخل كلاسيك منحوت',zone:'عروض المعرض',price:null,
+  desc:'في قلب المدخل: كرسيين خشب غامق بظهر مزخرف حوالين ترابيزة قهوة منحوتة مربعة عليها فازة خزف، وبوفيه خشب جانبي بأباجورة — هوية مختلفة عن أطقم الانتريهات.',
+  specs:[['المقاس','كرسي ٠٫٥٨ × ٠٫٦٠ م'],['الخامة','خشب غامق منحوت'],['المكونات','٢ كرسي + ترابيزة منحوتة + بوفيه']],
+  img:IMG.gallinerachair,
+  model:[P('gallinerachair',-1.5,-1.25,0.34),P('gallinerachair',1.5,-1.25,-0.34),
+         P('gothiccoffee',0,-0.2),ON('antiquevase',0.35,0.605,-0.2,0,0.8),
+         P('sideboard',2.45,-2.0),ON('desklamp',2.7,0.875,-2.0,-0.3,0.55),
+         ON('mantelclock',2.15,0.875,-2.0)]});
 place(bay('#6e5a49','#dcc7a0',1.7,6.8),0,7.5,0,
  {name:'نيش خشب كلاسيك وساعة أرضية',zone:'عروض المعرض',price:null,
   desc:'نيش خشب كلاسيك كبير بضلف زجاج علوية، جنبه وحدة أدراج عريضة وساعة أرضية خشب، قطعة عرض في قلب الممر.',
@@ -2678,6 +2720,25 @@ function markModelReady(file){
   var ws=modelWaiters[file]||[];modelWaiters[file]=[];
   ws.forEach(function(cb){cb();});
 }
+/* The loading cover lifts only when the first screens are real:
+   entrance set, living hero and the bed standing in its room.
+   A hard timeout lifts it anyway so nobody is ever trapped. */
+var showroomRevealed=false;
+function revealShowroom(){
+  if(showroomRevealed)return;showroomRevealed=true;
+  document.body.classList.remove('loading');
+  var ov=document.getElementById('loading');
+  if(ov){ov.classList.add('done');setTimeout(function(){ov.remove();},800);}
+  if(typeof startOverview==='function')startOverview();
+  setTimeout(function(){toast('ده معرضنا — دوس على أي منتج، وقرّب بصابعين تشوف خامته');},650);
+}
+/* No forced reveal: the cover stays until the hero sets are standing.
+   If loading drags, the visitor gets the choice to open anyway. */
+setTimeout(function(){
+  if(showroomRevealed)return;
+  var b=document.getElementById('loadOpen');
+  if(b){b.style.display='block';b.addEventListener('click',revealShowroom);}
+},20000);
 /* A glowing outline stands exactly where each bed will land, so the
    bedroom never reads as empty while the model is on its way; it is
    removed the moment the real bed is placed. */
@@ -2718,15 +2779,23 @@ products.forEach(function(p){
   var done=0,failed=0;
   var arNum=function(n){return n.toLocaleString('ar-EG');};
   function progress(){
-    if(done+failed>=order.length){
+    var total=order.length; /* one count everywhere: product models only */
+    var bar=document.getElementById('loadBar'),lc=document.getElementById('loadCount');
+    if(bar)bar.style.width=Math.max(3,Math.round((done+failed)/total*100))+'%';
+    if(lc)lc.textContent='اتحمّل '+arNum(done+failed)+' من '+arNum(total)+' مجسم منتج';
+    if(done>=8)startDeferredTextures();
+    if(done>=16&&modelReady.gallinerachair&&modelReady.gothiccoffee&&
+       modelReady.sofa01&&modelReady.bedframe&&modelReady.paintedtable)revealShowroom();
+    if(done+failed>=total){
+      revealShowroom();
       pill.textContent=failed
-        ?'اتحمّل '+arNum(done)+' من '+arNum(order.length)+' مجسم — دوس هنا نحمّل الباقي'
-        :'اتحمّل '+arNum(done)+' مجسم حقيقي في المعرض';
+        ?'اتحمّل '+arNum(done)+' من '+arNum(total)+' مجسم منتج — دوس هنا نحمّل الباقي'
+        :'اكتمل المعرض — '+arNum(total)+' مجسم منتج حقيقي في '+arNum(products.length)+' عرض';
       if(!failed)setTimeout(function(){pill.classList.add('done');},2600);
     }else if(!modelReady.bedframe){
-      pill.textContent='بنحمّل منتجات المعرض… '+arNum(done+failed)+' من '+arNum(order.length);
+      pill.textContent='بنحمّل مجسمات المنتجات… '+arNum(done+failed)+' من '+arNum(total);
     }else{
-      pill.textContent='السرير وصل ✓ بنكمّل باقي المنتجات… '+arNum(done+failed)+' من '+arNum(order.length);
+      pill.textContent='السرير وصل ✓ بنكمّل باقي المنتجات… '+arNum(done+failed)+' من '+arNum(total);
     }
   }
   progress();
@@ -2822,10 +2891,11 @@ products.forEach(function(p){
      pulls its own pieces to the front of the queue immediately.
      Decorative models (vases, frames, pillows, clocks) come last. One fetch in flight on phones, two on desktop, so parsing
      never blocks the camera in a burst. */
-  var priority=['sofa01','bedframe','victorianchair','roundcoffee','pillows','antiquevase',
+  var priority=['gallinerachair','gothiccoffee','sofa01','bedframe','victorianchair','roundcoffee',
+    'paintedtable','paintedchair','pillows','antiquevase',
     'gothiccabinet','bluenightstand','paintedsofa','chinesesofa','greenchair','rockingchair',
-    'rounddining','gallinerachair','paintedtable','paintedchair','bluehutch',
-    'whitecabinet','vintagecabinet','turqcoffee','roundcoffee','teatable',
+    'rounddining','bluehutch',
+    'whitecabinet','vintagecabinet','turqcoffee','teatable',
     'chinesearmchair','sideboard','vintagedrawer','gothiccommode','grandfather',
     'wooddining','bluechair','steelshelf','screen','sidetall','chinesestool',
     'metalstool','barberchair','redshelf','indcoffee','displayshelf','gothiccoffee',
@@ -2842,7 +2912,7 @@ products.forEach(function(p){
     queue=front.concat(queue);
   };
   var tries={},inFlight=0,failedFiles=[];
-  var maxFlight=mobileGL?3:4;
+  var maxFlight=mobileGL?4:6;
   pill.addEventListener('click',function(){
     if(!failedFiles.length)return;
     failedFiles.forEach(function(f){tries[f]=0;queue.unshift(f);});
@@ -2959,7 +3029,7 @@ products.forEach(function(p){
       setTimeout(nextKind,120);
     },undefined,function(){setTimeout(nextKind,120);/* placeholder plants stay if the model fails */});
   })();
-  },mobileGL?12000:6000);
+  },mobileGL?8500:5000);
 })();
 
 /* ---------- camera: one continuous move, never a cut ---------- */
@@ -3009,7 +3079,7 @@ function viewDistFor(p){
      minimal empty rug/floor. Portrait phones stand only a little
      farther back than landscape so the hero is not cropped away. */
   var aspect=innerWidth/Math.max(1,innerHeight);
-  return p.viewDist*(aspect>=1.25?0.74:aspect>=0.85?0.9:1.16);
+  return p.viewDist*(aspect>=1.25?0.66:aspect>=0.85?0.8:0.97);
 }
 function heroPoint(p,y){
   /* the main piece stands toward the backdrop, not at the bay centre */
@@ -3159,7 +3229,8 @@ function routeToProduct(p,lookY,onDone){
   var rel=cam.pos.clone().sub(p.center);rel.y=0;
   var facing=rel.length()>0.01?rel.normalize().dot(p.front):1;
   var dist=cam.pos.distanceTo(pos);
-  if(facing>0.55&&dist<17&&segmentClear(cam.pos.x,cam.pos.z,pos.x,pos.z)){
+  if(facing>0.78&&dist<11&&segmentClear(cam.pos.x,cam.pos.z,pos.x,pos.z)&&
+     !markerOccluded(p)){ /* otherwise walk the aisles, never through a partition */
     var d=flyTo(pos,look,Math.max(1.8,Math.min(3.6,dist*0.19)));
     tween.onDone=onDone||null;return d;
   }
@@ -3171,13 +3242,13 @@ function routeToProduct(p,lookY,onDone){
    portrait phone it stands only a little farther back — the product
    fills most of the frame either way, with minimal empty floor. */
 var VIEWS={
-  overview:{hero:[0,18.1],dir:[0.1,1],width:7.2,min:5.2,max:9.6,camY:1.62,lookY:0.98,label:'مدخل المعرض — طقم الاستقبال كامل قدامك'},
-  living:{hero:[-19.3,23.2],dir:[0.38,1],width:7.0,min:5.2,max:9.4,camY:1.6,lookY:0.98,label:'الانتريهات — غرفة معيشة كاملة: كنبة وكراسي وترابيزات وأباجورة'},
-  bedroom:{hero:[19,23.0],dir:[-0.38,1],width:7.2,min:5.8,max:9.6,camY:2.12,lookY:1.0,label:'غرف النوم — سرير حديد مفروش وكومودينو وأباجورة وخزانة وستارة'},
-  dining:{hero:[-38.7,-16],dir:[1,0.05],width:6.6,min:5.2,max:9.0,camY:1.68,lookY:0.98,label:'السفرة — غرفة سفرة كاملة: ترابيزة دائرية و٤ كراسي وبوفيه'},
-  corner:{hero:[38.7,-6.2],dir:[-1,0.08],width:6.6,min:5.2,max:9.0,camY:1.62,lookY:0.98,label:'ركنات وكراسي — ركن قراءة كامل بكراسي وترابيزة وأباجورة'},
-  decor:{hero:[0,18.1],dir:[-0.2,1],width:6.8,min:5.0,max:9.2,camY:1.62,lookY:0.98,label:'عروض المعرض في الممر الرئيسي'},
-  single:{hero:[-10,-25.0],dir:[0.25,1],width:6.2,min:5.0,max:8.0,camY:1.66,lookY:1.02,label:'قطع فردية — كل قطعة لوحدها، لف حواليها وشوف خامتها'}
+  overview:{hero:[0,18.3],dir:[0.1,1],width:5.9,min:4.6,max:7.7,camY:1.6,lookY:0.95,label:'مدخل المعرض — طقم المدخل المنحوت كامل قدامك'},
+  living:{hero:[-19.3,23.2],dir:[0.38,1],width:6.0,min:4.6,max:8.0,camY:1.58,lookY:0.95,label:'الانتريهات — غرفة معيشة كاملة: كنبة وكراسي وترابيزات وأباجورة'},
+  bedroom:{hero:[19,23.0],dir:[-0.38,1],width:6.4,min:5.2,max:8.5,camY:2.08,lookY:1.0,label:'غرف النوم — سرير حديد مفروش وكومودينو وأباجورة وخزانة وستارة'},
+  dining:{hero:[-38.7,-6.8],dir:[1,0.1],width:6.2,min:4.7,max:8.1,camY:1.66,lookY:0.95,label:'السفرة — الزرقاء الريفية كاملة قدامك'},
+  corner:{hero:[38.7,-6.2],dir:[-1,0.08],width:6.0,min:4.8,max:8.6,camY:1.6,lookY:0.95,label:'ركنات وكراسي — ركن قراءة كامل بكراسي وترابيزة وأباجورة'},
+  decor:{hero:[0,18.3],dir:[-0.2,1],width:6.1,min:4.7,max:8.6,camY:1.6,lookY:0.95,label:'عروض المعرض في الممر الرئيسي — كل عرض له كادره لوحده'},
+  single:{hero:[-10,-25.0],dir:[0.25,1],width:5.8,min:4.7,max:7.6,camY:1.64,lookY:1.0,label:'قطع فردية — كل قطعة لوحدها، لف حواليها وشوف خامتها'}
 };
 function viewPos(v){
   var aspect=innerWidth/Math.max(1,innerHeight);
@@ -3195,16 +3266,16 @@ function viewPos(v){
 }
 var zoneLabel=document.getElementById('zoneLabel');
 var zoneBtns=document.querySelectorAll('#zones button');
-var ZONE_HERO={overview:['sofa01','victorianchair'],living:['sofa01','victorianchair'],
+var ZONE_HERO={overview:['gallinerachair','gothiccoffee'],living:['sofa01','victorianchair'],
   bedroom:['bedframe','gothiccabinet','bluenightstand'],
-  dining:['rounddining','gallinerachair'],corner:['greenchair','rockingchair'],
-  decor:['sofa01','victorianchair'],single:['barberchair','rockingchair','greenchair']};
-var ZONE_FILES={overview:['sofa01','gothiccoffee','victorianchair','antiquevase','pillows'],
+  dining:['paintedtable','paintedchair'],corner:['greenchair','rockingchair'],
+  decor:['gallinerachair','gothiccoffee'],single:['barberchair','rockingchair','greenchair']};
+var ZONE_FILES={overview:['gallinerachair','gothiccoffee','sofa01','victorianchair','antiquevase','pillows'],
   living:['sofa01','victorianchair','gothiccoffee','paintedsofa','chinesesofa','greenchair','rockingchair','turqcoffee'],
   bedroom:['bedframe','gothiccabinet','bluenightstand','bluehutch','whitecabinet','gothiccommode','vintagedrawer','grandfather'],
-  dining:['rounddining','gallinerachair','paintedtable','paintedchair','wooddining','bluechair','sideboard','metalstool'],
+  dining:['paintedtable','paintedchair','rounddining','gallinerachair','wooddining','bluechair','sideboard','metalstool'],
   corner:['greenchair','rockingchair','victorianchair','gallinerachair','paintedsofa','chinesearmchair','screen','roundcoffee'],
-  decor:['sofa01','victorianchair','vintagecabinet','vintagedrawer','chinesesofa','steelshelf','grandfather'],
+  decor:['gallinerachair','gothiccoffee','vintagecabinet','vintagedrawer','chinesesofa','steelshelf','grandfather'],
   single:['barberchair','rockingchair','greenchair','gallinerachair','chinesestool','metalstool']};
 var pendingZone=null;
 function goZone(name){
@@ -3290,6 +3361,43 @@ tourBtn.addEventListener('click',function(){
   else{touring=true;tourIdx=0;tourBtn.classList.add('on');tourStep();toast('جولة في المعرض شغالة');}
 });
 
+/* Marker occlusion: a + is shown only when the straight line from
+   the camera to the main piece crosses no bay partition — back wall
+   or side returns — so a marker never points through a wall at a
+   product the visitor cannot see. Analytic, per bay, every update. */
+function localXZ(p,x,z){
+  var dx=x-p.center.x,dz=z-p.center.z;
+  return {lx:dx*p.front.z-dz*p.front.x,lz:dx*p.front.x+dz*p.front.z};
+}
+function markerOccluded(p){
+  var mx=p.markerX,my=p.markerY,mz=p.markerZ;
+  for(var i=0;i<products.length;i++){
+    var q=products[i];
+    var a=localXZ(q,cam.pos.x,cam.pos.z),b=localXZ(q,mx,mz);
+    var hw=(q.platScale?4.2:7.0)/2;
+    /* back partition plane */
+    if((a.lz+2.6)*(b.lz+2.6)<0){
+      var t=(-2.6-a.lz)/(b.lz-a.lz);
+      if(t>0.03&&t<0.97){
+        var lx=a.lx+(b.lx-a.lx)*t,y=cam.pos.y+(my-cam.pos.y)*t;
+        if(Math.abs(lx)<hw+0.05&&y<2.72)return true;
+      }
+    }
+    /* side return walls (avenue islands are open triptychs) */
+    if(q.zone!=='عروض المعرض')for(var s=-1;s<=1;s+=2){
+      var px=s*(hw-0.06);
+      if((a.lx-px)*(b.lx-px)<0){
+        var t2=(px-a.lx)/(b.lx-a.lx);
+        if(t2>0.03&&t2<0.97){
+          var lz=a.lz+(b.lz-a.lz)*t2,y2=cam.pos.y+(my-cam.pos.y)*t2;
+          if(lz>-2.75&&lz<-0.4&&y2<2.72)return true;
+        }
+      }
+    }
+  }
+  return false;
+}
+
 /* ---------- product markers + card ---------- */
 var markersBox=document.getElementById('markers');
 var markerEls=products.map(function(p,i){
@@ -3351,10 +3459,22 @@ function selectProduct(i,glide){
   var p=products[i];
   markerEls.forEach(function(el,k){el.classList.toggle('sel',k===i);});
   selRing.position.x=p.center.x;selRing.position.z=p.center.z;selRing.visible=true;
-  var photo=document.getElementById('cardPhoto'),cap=document.getElementById('cardPhotoCap');
-  if(p.img){photo.src=p.img;photo.alt=p.name+' — صورة المنتج الحقيقية';photo.style.display='block';cap.style.display='block';
-    cap.textContent='دي صورة المنتج الحقيقية، والمجسم اللي قدامك هو نفسه من كل الزوايا — لف حواليه وقرّب تشوف خامته';}
-  else{photo.removeAttribute('src');photo.style.display='none';cap.style.display='none';}
+  var photos=document.getElementById('cardPhotos'),cap=document.getElementById('cardPhotoCap');
+  photos.innerHTML='';
+  var photoFiles=[];
+  (Array.isArray(p.model)?p.model:[]).forEach(function(sp){
+    if(IMG[sp.file]&&photoFiles.indexOf(sp.file)<0)photoFiles.push(sp.file);
+  });
+  photoFiles=photoFiles.slice(0,3);
+  if(photoFiles.length){
+    photoFiles.forEach(function(f){
+      var im=document.createElement('img');
+      im.src=IMG[f];im.alt=p.name+' — صورة قطعة حقيقية من الطقم';
+      photos.appendChild(im);
+    });
+    photos.style.display='flex';cap.style.display='block';
+    cap.textContent='دي صور قطع الطقم الحقيقية كاملة من غير قص، والمجسمات اللي قدامك هي نفسها — لف حواليها وقرّب تشوف خامتها';
+  }else{photos.style.display='none';cap.style.display='none';}
   document.getElementById('cardZone').textContent=p.zone+' • معرض أثاث 3D';
   document.getElementById('cardName').textContent=p.name;
   document.getElementById('cardDesc').textContent=p.desc;
@@ -3400,9 +3520,9 @@ function selectProduct(i,glide){
     if(mainFile&&!modelReady[mainFile]){
       toast('بنحمّل «'+p.name+'»… ثواني ويظهر قدامك');
       whenModelReady(mainFile,function(){
-        if(selected===i)routeToProduct(p,p.zone==='غرف النوم'?1.05:(innerWidth<640?0.62:0.9));
+        if(selected===i)routeToProduct(p,p.zone==='غرف النوم'?1.05:(innerWidth<640?0.5:0.9));
       });
-    }else routeToProduct(p,p.zone==='غرف النوم'?1.05:(innerWidth<640?0.62:0.9));
+    }else routeToProduct(p,p.zone==='غرف النوم'?1.05:(innerWidth<640?0.5:0.9));
   }
 }
 document.getElementById('cardClose').addEventListener('click',function(){
@@ -3580,9 +3700,17 @@ renderer.domElement.addEventListener('pointerup',function(e){
     var pickRoots=[];
     products.forEach(function(p){if(p.group.visible)pickRoots.push(p.group);});
     var hits=ray.intersectObjects(pickRoots,true);
-    for(var i=0;i<hits.length;i++){
-      var pid=hits[i].object.userData.pid;
-      if(pid!=null){selectProduct(pid,true);break;}
+    if(hits.length){
+      var pid=hits[0].object.userData.pid;
+      if(pid!=null){
+        var pp=products[pid],loc=localXZ(pp,hits[0].point.x,hits[0].point.z);
+        var hw2=(pp.platScale?4.2:7.0)/2;
+        var camFront=(cam.pos.x-pp.center.x)*pp.front.x+(cam.pos.z-pp.center.z)*pp.front.z;
+        /* tapping a partition back or side return selects nothing:
+           the product behind it is not what was touched */
+        if(camFront>0&&loc.lz>-2.25&&!(Math.abs(loc.lx)>hw2-0.25&&loc.lz<-0.4))
+          selectProduct(pid,true);
+      }
     }
   }
   drag=null;
@@ -3671,8 +3799,8 @@ function animate(now){
      can actually sustain, stepping down before the camera stutters
      and back up when there is headroom */
   if(!softwareGL&&frameCount%60===0&&now-lastAdapt>2200){
-    if(frameEMA>24&&pixelRatio>pixelRatioFloor){
-      pixelRatio=Math.max(pixelRatioFloor,pixelRatio-0.12);
+    if(frameEMA>27&&pixelRatio>pixelRatioFloor){
+      pixelRatio=Math.max(pixelRatioFloor,pixelRatio-0.1);
       renderer.setPixelRatio(pixelRatio);lastAdapt=now;frameEMA=18;
     }else if(frameEMA<13&&pixelRatio<pixelRatioCap){
       pixelRatio=Math.min(pixelRatioCap,pixelRatio+0.08);
@@ -3783,7 +3911,9 @@ function animate(now){
       var el=markerEls[i];
       var dist=cam.pos.distanceTo(p.center);
       var frontSide=(cam.pos.x-p.center.x)*p.front.x+(cam.pos.z-p.center.z)*p.front.z;
-      if(projV.z>1||projV.x<-1.02||projV.x>1.02||projV.y<-1.02||projV.y>1.02||dist>27||frontSide<-1.5||!p.group.visible){
+      var mainFile=p.model&&p.model[0]&&p.model[0].file;
+      if(projV.z>1||projV.x<-1.02||projV.x>1.02||projV.y<-1.02||projV.y>1.02||dist>22||frontSide<0.3||!p.group.visible||
+         (mainFile&&!modelReady[mainFile])||markerOccluded(p)){
         el.style.display='none';
       }else{
         el.style.display='flex';
@@ -3805,16 +3935,19 @@ addEventListener('resize',function(){
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
 });
-if(!reduced){
-  var ov=viewPos(VIEWS.overview);
-  flyTo(ov.pos,ov.look,4.6,
-    [new THREE.Vector3(1.7,1.3,25.6),new THREE.Vector3(1.2,1.22,24.2)]);
-}else{
-  var ov2=viewPos(VIEWS.overview);
-  cam.pos.copy(ov2.pos);
-  var oa=lookAngles(cam.pos,ov2.look);cam.yaw=oa.yaw;cam.pitch=oa.pitch;
+var overviewStarted=false;
+function startOverview(){
+  if(overviewStarted)return;overviewStarted=true;
+  if(!reduced){
+    var ov=viewPos(VIEWS.overview);
+    flyTo(ov.pos,ov.look,4.6,
+      [new THREE.Vector3(1.7,1.3,25.6),new THREE.Vector3(1.2,1.22,24.2)]);
+  }else{
+    var ov2=viewPos(VIEWS.overview);
+    cam.pos.copy(ov2.pos);
+    var oa=lookAngles(cam.pos,ov2.look);cam.yaw=oa.yaw;cam.pitch=oa.pitch;
+  }
 }
-setTimeout(function(){toast('ده معرضنا — دوس على أي منتج، وقرّب بصابعين تشوف خامته');},700);
 },30);});
 </script>
 </body>
